@@ -1,0 +1,52 @@
+--- a/robotwin/envs/_base_task.py
++++ b/robotwin/envs/_base_task.py
+@@ -1261,6 +1261,12 @@
+             target_dis=grasp_dis,
+             contact_point_id=contact_point_id,
+         )
++        if pre_grasp_pose is None and grasp_pose is None:
++            import warnings
++
++            self.plan_success = False
++            warnings.warn(f"No feasible grasp pose for {arm_tag} at contacts {contact_point_id}", RuntimeWarning)
++            return None, []
+         if pre_grasp_pose == grasp_pose:
+             return arm_tag, [
+                 Action(arm_tag, "move", target_pose=pre_grasp_pose),
+--- a/robotwin/envs/robot/planner.py
++++ b/robotwin/envs/robot/planner.py
+@@ -412,6 +412,9 @@
+             # output
+             res_result = dict()
+             if result.success.item() == False:
++                import warnings
++
++                warnings.warn(f"plan_single native failure {result.status}", RuntimeWarning)
+                 res_result["status"] = "Fail"
+                 return res_result
+             else:
+@@ -478,10 +481,7 @@
+                 plan_config.pose_cost_metric = pose_cost_metric
+
+             self.motion_gen.reset(reset_seed=True)
+-            try:
+-                result = self.motion_gen_batch.plan_batch(start_joint_states, goal_pose_of_gripper, plan_config)
+-            except Exception as e:
+-                return {"status": ["Failure" for i in range(10)]}
++            result = self.motion_gen_batch.plan_batch(start_joint_states, goal_pose_of_gripper, plan_config)
+             c_time = time.time() - c_start_time
+
+             # output
+--- a/curobo/wrap/reacher/motion_gen.py
++++ b/curobo/wrap/reacher/motion_gen.py
+@@ -3869,8 +3869,9 @@
+             ik_result.success[:] = True
+
+         # check for success:
++        # Graph search can clear the result without invalidating IK seeds for trajectory optimization.
+         result = MotionGenResult(
+-            ik_result.success,
++            ik_result.success.clone(),
+             position_error=ik_result.position_error,
+             rotation_error=ik_result.rotation_error,
+             ik_time=ik_result.solve_time,

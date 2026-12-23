@@ -171,7 +171,48 @@ def execute(task: Any, donor: str, receiver: str) -> dict:
     return result
 
 
-def _simulate(row: dict) -> dict:
+def _record_trial(task: Any, row: dict, output: Path) -> dict:
+    import cv2
+
+    writer = None
+    frame = 0
+    with output.with_suffix(".jsonl").open("w") as trajectory:
+
+        def capture(reward=None):
+            nonlocal writer, frame
+            task._update_render()
+            task.cameras.update_picture()
+            rgb = task.cameras.get_rgb()["head_camera"]["rgb"]
+            if writer is None:
+                height, width = rgb.shape[:2]
+                writer = cv2.VideoWriter(
+                    str(output.with_suffix(".mp4")),
+                    cv2.VideoWriter_fourcc(*"mp4v"),
+                    25,
+                    (width, height),
+                )
+                if not writer.isOpened():
+                    raise RuntimeError(f"Cannot open video writer for {output}")
+            writer.write(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
+            trajectory.write(
+                json.dumps(dict(frame=frame, **_state(task)), allow_nan=False) + "\n"
+            )
+            frame += 1
+
+        # RoboTwin invokes this hook at motion boundaries and every ten simulation steps.
+        task.save_freq = 10
+        task._take_picture = capture
+        try:
+            capture()
+            result = execute(task, row["donor"], row["receiver"])
+            capture()
+            return result
+        finally:
+            if writer is not None:
+                writer.release()
+
+
+def _simulate(row: dict, output: Path) -> dict:
     import yaml
     from robotwin.assets import validate_root
     from robotwin.config import load_task_config
@@ -208,7 +249,7 @@ def _simulate(row: dict) -> dict:
         return dict(
             row,
             asset_revision=assets["revision"],
-            **execute(task, row["donor"], row["receiver"]),
+            **_record_trial(task, row, output),
         )
     finally:
         task.close_env(clear_cache=True)
@@ -279,7 +320,7 @@ def main() -> None:
     for r in rows:
         p = args.out / "{seed}_{donor}_{receiver}.json".format(**r)
         if args.mode == "simulate" and not p.exists():
-            record = _simulate(r)
+            record = _simulate(r, p)
             temp = p.with_suffix(".tmp")
             temp.write_text(json.dumps(record, allow_nan=False))
             temp.replace(p)

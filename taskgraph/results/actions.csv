@@ -1,0 +1,6 @@
+seed,base_success,graph_success,base_steps,graph_steps,base_vla_calls,graph_vla_calls,identical_prefix,identical_trace,next_base,next_graph
+100001,0,0,480,325,5,3,250,False,vla,tool_computed
+100002,1,1,267,267,4,3,267,True,end,end
+100003,0,0,390,270,3,2,200,False,vla,tool_computed
+100004,0,0,401,439,4,4,100,False,tool_computed,vla
+100005,0,0,347,389,3,4,200,False,tool_computed,vla

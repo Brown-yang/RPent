@@ -19,8 +19,9 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
-from taskgraph import handover, knowledge, run
+from taskgraph import handover, knowledge, online, run
 
 
 def _rows(start: int, n: int) -> list[dict]:
@@ -38,6 +39,56 @@ def _rows(start: int, n: int) -> list[dict]:
 
 
 class TestTaskGraph(unittest.TestCase):
+    def test_recording_tracks_camera_callbacks_and_preserves_outcome(self) -> None:
+        task = Mock()
+        image = Mock(shape=(240, 320, 3))
+        task.cameras.get_rgb.return_value = {"head_camera": {"rgb": image}}
+        cv2 = Mock()
+        writer = cv2.VideoWriter.return_value
+        writer.isOpened.return_value = True
+        outcome = {"grasp": True, "handoff": False, "goal": False}
+
+        def execute(robot, donor, receiver):
+            self.assertEqual((donor, receiver), ("low", "high"))
+            robot._take_picture()
+            return outcome
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict("sys.modules", {"cv2": cv2}),
+            patch.object(handover, "_state", return_value={"box": [1, 2, 3]}),
+            patch.object(handover, "execute", execute),
+        ):
+            output = Path(tmp) / "trial.json"
+            result = handover._record_trial(
+                task, {"donor": "low", "receiver": "high"}, output
+            )
+            self.assertIs(result, outcome)
+            lines = output.with_suffix(".jsonl").read_text().splitlines()
+            self.assertEqual([json.loads(s)["frame"] for s in lines], [0, 1, 2])
+            self.assertEqual(writer.write.call_count, len(lines))
+            writer.release.assert_called_once()
+            self.assertEqual(
+                cv2.VideoWriter.call_args.args[0], str(output.with_suffix(".mp4"))
+            )
+
+    def test_graph_advice_and_optional_fields(self) -> None:
+        advice = online.graph_advice()
+        for receiver, donor in (("low", "high"), ("high", "low")):
+            self.assertIn(f"on the {receiver} band, prefer the {donor} band", advice)
+        schema = {
+            "required": ["xyz"],
+            "properties": {
+                "xyz": {"type": ["array", "null"]},
+                "quat": {"type": ["array", "null"], "default": None},
+            },
+        }
+        fields = online._optional_fields(schema)["properties"]
+        self.assertEqual(fields["quat"]["type"], "array")
+        self.assertNotIn("default", fields["quat"])
+        self.assertEqual(fields["xyz"], schema["properties"]["xyz"])
+        self.assertIn("default", schema["properties"]["quat"])
+
     def test_official(self) -> None:
         self.assertEqual(
             run.select("handover_block", None), [("handover_block", 100001)]

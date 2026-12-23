@@ -1,0 +1,13 @@
+seed,receiver,recommended,selected_run,low_grasp,high_grasp,recommended_grasp,uniform_grasp,always_low_grasp,always_high_grasp,opposite_grasp,low_handoff,high_handoff,recommended_handoff,uniform_handoff,always_low_handoff,always_high_handoff,opposite_handoff,low_goal,high_goal,recommended_goal,uniform_goal,always_low_goal,always_high_goal,opposite_goal
+230000,low,high,230000_high_low,1,1,1,1.0,1,1,1,0,1,1,0.5,0,1,1,0,1,1,0.5,0,1,1
+230000,high,low,230000_low_high,1,1,1,1.0,1,1,1,1,0,1,0.5,1,0,1,1,0,1,0.5,1,0,1
+230001,low,high,230001_high_low,1,1,1,1.0,1,1,1,0,1,1,0.5,0,1,1,0,1,1,0.5,0,1,1
+230001,high,low,230001_low_high,1,1,1,1.0,1,1,1,0,0,0,0.0,0,0,0,0,0,0,0.0,0,0,0
+230002,low,high,230002_high_low,1,1,1,1.0,1,1,1,0,1,1,0.5,0,1,1,0,1,1,0.5,0,1,1
+230002,high,low,230002_low_high,1,1,1,1.0,1,1,1,1,0,1,0.5,1,0,1,1,0,1,0.5,1,0,1
+230003,low,high,230003_high_low,1,1,1,1.0,1,1,1,0,1,1,0.5,0,1,1,0,1,1,0.5,0,1,1
+230003,high,low,230003_low_high,1,1,1,1.0,1,1,1,1,0,1,0.5,1,0,1,1,0,1,0.5,1,0,1
+230004,low,high,230004_high_low,0,0,0,0.0,0,0,0,0,0,0,0.0,0,0,0,0,0,0,0.0,0,0,0
+230004,high,low,230004_low_high,0,0,0,0.0,0,0,0,0,0,0,0.0,0,0,0,0,0,0,0.0,0,0,0
+230005,low,high,230005_high_low,0,1,1,0.5,0,1,1,0,1,1,0.5,0,1,1,0,1,1,0.5,0,1,1
+230005,high,low,230005_low_high,0,1,0,0.5,0,1,0,0,0,0,0.0,0,0,0,0,0,0,0.0,0,0,0

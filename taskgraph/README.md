@@ -2,7 +2,9 @@
 
 This fork adds a RoboTwin baseline runner, a scripted grasp-to-handoff pilot, and an offline SQLite task graph. The simulator is required for physical trials. Unit tests use synthetic outcomes only.
 
-主分支保留上游。所有命令在仓库根目录执行。基线使用冻结的双臂 LingBot 策略与 RPent 工具。配对试验单独使用 RoboTwin 运动规划器。图谱和分工评分目前离线运行，不会改变官方任务的分数。
+主分支保留上游。所有命令在仓库根目录执行。基线使用冻结的双臂 LingBot 策略与 RPent 工具。配对试验单独使用 RoboTwin 运动规划器。图谱和分工评分默认离线运行。独立的在线提示实验只向高层规划器提供抓位建议，保留原生成功判据。
+
+[Paired results and online replay / 实验数据与在线复现](results/README.md)
 
 ## 1. CPU 自检
 
@@ -47,6 +49,8 @@ python -m taskgraph.knowledge build --input logs/handover --split pilot
 ```
 
 先确认单场景的四个分支能完成，再扩展到 40 个初始场景。首次自定义场景种子为 210000。每个种子重置四次，改变左右臂目标接触带，同一场景所有分支复用初始位姿。记录初始状态摘要、接触点编号、阶段状态和结果。臂的持有判定要求物体离台、短时稳定且指定夹爪存在接触。阈值为先导值，正式实验前需要核验。程序在首次异常停止，修复后重跑时跳过已保存分支。配置改变时使用新的 --out 目录。不要并发写入同一目录。
+
+Each new simulation writes a head-camera MP4 and a frame-aligned JSONL trajectory next to its result. 新仿真在结果文件旁保存头部相机 MP4 和逐帧 JSONL 轨迹。复用旧结果不会补录视频。
 
 report 比较异区与同区的成功率差，按场景重采样得到区间。主分母是全部尝试。初始摘要不符、阶段标签矛盾或分支缺失均拒绝汇总。摘要是有限状态指纹，不保证全部物理状态相同。该任务要求交接，不适合比较独立完成和协作。注意这些结果属于脚本干预，不能作为 VLA 策略实测成绩。
 
