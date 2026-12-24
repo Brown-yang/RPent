@@ -1,8 +1,8 @@
 # TaskGraph · RoboTwin 双臂协作实验
 
-This fork adds a RoboTwin baseline runner, a scripted grasp-to-handoff pilot, and an offline SQLite task graph. The simulator is required for physical trials. Unit tests use synthetic outcomes only.
+This fork adds RoboTwin baselines, scripted handoffs and a task graph that guides a frozen LingBot policy. Run CPU checks before launching the simulator.
 
-主分支保留上游。所有命令在仓库根目录执行。基线使用冻结的双臂 LingBot 策略与 RPent 工具。配对试验单独使用 RoboTwin 运动规划器。图谱和分工评分默认离线运行。独立的在线提示实验只向高层规划器提供抓位建议，保留原生成功判据。
+所有命令在仓库根目录执行。P0 用 RoboTwin 运动规划器做脚本对照。P1 在执行前查询图谱，把抓位要求传给冻结的双臂 LingBot 策略。
 
 [Paired results and online replay / 实验数据与在线复现](results/README.md)
 
@@ -12,9 +12,15 @@ This fork adds a RoboTwin baseline runner, a scripted grasp-to-handoff pilot, an
 
 [P0 服务器运行说明 / Server runs](p0/README.md)
 
-在原仿真环境中运行 `bash taskgraph/p0/run.sh smoke`，复核历史结果和首组低、高抓位。P0 的四组在线对照单独启动。P1–P3 是后续计划。
+在原仿真环境中运行 `bash taskgraph/p0/run.sh smoke`，复核历史结果和首组低、高抓位。P0 的四组在线对照单独启动。
 
-Run `bash taskgraph/p0/run.sh smoke` in the existing simulation environment to check the historical results and the first low/high pair. A separate online command runs all four paid conditions. P1–P3 are planned studies.
+Run `bash taskgraph/p0/run.sh smoke` in the existing simulation environment to check the historical results and the first low/high pair. A separate online command runs all four paid conditions.
+
+[P1 任务知识图谱与 LingBot 闭环执行 / Task graph and LingBot control](p1/README.md)
+
+运行 `bash taskgraph/p1/run.sh cpu` 检查构图和推理。启动 LingBot 后运行 `bash taskgraph/p1/run.sh smoke`，比较同一场景中的原始指令和图谱指令。P2 和 P3 仍在规划中。
+
+Run the P1 CPU checks to inspect the graph and query path. With LingBot running, use the smoke test to compare the original and graph-guided instructions on one scene. P2 and P3 are planned.
 
 ## 1. CPU 自检
 

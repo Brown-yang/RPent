@@ -69,13 +69,15 @@ The [online launcher](../online.py) accepts the five `handover_block` seeds abov
 
 ## P1 Implement and Test Three Hypotheses
 
+Follow the [P1 server instructions](../p1/README.md) to inspect a query, start LingBot and compare both instructions on the same scene before collecting training data.
+
 | Item | Hypothesis | Implementation and test |
 |---|---|---|
 | P1-01 Task memory | Downstream requirements and failure stages help reuse experience | Separate tasks, skills, regions, preconditions, effects and trials. Link each record to frames, poses, action sources, results and versions. Ingest training interactions only |
 | P1-02 Multiple hops | Later requirements change the preferred grasp | Trace a free insertion end back through alignment, handoff and grasp. Propagate constraints over at least two edges. Reject unreachable or colliding options, then rank by experience. Log paths, support and abstention reasons. Compare with flat lookup and geometric planning on matched inputs |
 | P1-03 Closed-loop control | Pre-action guidance and contact verification reduce errors | Query before the first closure and call an execution interface with spatial arguments. Log contacts, corrections, retries and timeouts. Separate predicted and externally supplied receiver targets |
 
-- [ ] **P1-04 Pilot.** Start with `handover_block`, `handover_mic` and `stack_blocks_two` from the [official suite](../../components/sim/robotwin/eval/demo_randomized.json). Consider `beat_block_hammer` and `place_object_stand` for a 3–5 task pilot. Define relevant regions, successor requirements and success criteria for each task. Stacking can test unnecessary advice. `python3 -m taskgraph.run dry --batch` lists only 15 task-seed pairs across the first three tasks. Implement each task interface before expanding. Report custom assembly separately.
+- [ ] **P1-04 Pilot.** Run four methods on five [official seeds](../../components/sim/robotwin/eval/demo_randomized.json) each for `handover_block`, `handover_mic` and `stack_blocks_two`. Check that stacking receives no handoff advice. Report all 60 trials and paired differences. Report the 20 custom insertion trials separately.
 
 ## P2 Freeze the Design and Evaluate
 
