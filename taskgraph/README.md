@@ -10,9 +10,11 @@ This fork adds a RoboTwin baseline runner, a scripted grasp-to-handoff pilot, an
 
 [研究方案和服务器 Codex 任务](experiments/README.md) · [Research protocol and server handoff](experiments/README.en.md) · [实验清单 / Checklist (CSV)](experiments/checklist.csv)
 
-复核已发布的实验，从方案中的 R0 开始。先在 CPU 上核对四份结果表，再按依赖顺序开发 P0，测量实际抓位。P1–P3 是后续计划。现有在线入口只支持积木交接的 5 个种子和两种提示条件。
+[P0 服务器运行说明 / Server runs](p0/README.md)
 
-Start at R0 to check the four published tables on CPU. Follow the checklist dependencies to implement contact measurement in P0. P1–P3 are planned studies. The online launcher supports five block handover seeds and two prompt conditions.
+在原仿真环境中运行 `bash taskgraph/p0/run.sh smoke`，复核历史结果和首组低、高抓位。P0 的四组在线对照单独启动。P1–P3 是后续计划。
+
+Run `bash taskgraph/p0/run.sh smoke` in the existing simulation environment to check the historical results and the first low/high pair. A separate online command runs all four paid conditions. P1–P3 are planned studies.
 
 ## 1. CPU 自检
 

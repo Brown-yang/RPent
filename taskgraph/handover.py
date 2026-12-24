@@ -22,6 +22,7 @@ import os
 import random
 import statistics
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -212,7 +213,7 @@ def _record_trial(task: Any, row: dict, output: Path) -> dict:
                 writer.release()
 
 
-def _simulate(row: dict, output: Path) -> dict:
+def _simulate(row: dict, output: Path, *, recorder: Callable = _record_trial) -> dict:
     import yaml
     from robotwin.assets import validate_root
     from robotwin.config import load_task_config
@@ -249,7 +250,7 @@ def _simulate(row: dict, output: Path) -> dict:
         return dict(
             row,
             asset_revision=assets["revision"],
-            **_record_trial(task, row, output),
+            **recorder(task, row, output),
         )
     finally:
         task.close_env(clear_cache=True)

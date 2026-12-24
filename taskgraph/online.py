@@ -30,7 +30,7 @@ MEMORY_REV = "da70381c8b105a191d353acf9f5fcb095f89b5c8"
 TRIALS = Path(__file__).parent / "results" / "scripted.csv"
 
 
-def graph_advice() -> str:
+def frozen_choices() -> dict[str, str]:
     """Rebuild the frozen recommendation from the 24 training rows only."""
     trials = []
     with TRIALS.open(newline="") as source:
@@ -43,10 +43,7 @@ def graph_advice() -> str:
             trials.append(trial)
     if len(trials) != 24 or {t["seed"] for t in trials} != set(range(220000, 220006)):
         raise ValueError("Expected four training trials per seed from 220000 to 220005")
-    notes = [
-        "Grasp advice from scripted transfer trials. Low and high denote contact bands "
-        "on the block in its initial upright pose. Track the bands as the block moves."
-    ]
+    choices = {}
     with closing(sqlite3.connect(":memory:")) as db:
         knowledge.initialize(db)
         knowledge.ingest(db, trials, "train")
@@ -54,10 +51,21 @@ def graph_advice() -> str:
             donor = knowledge.recommend(db, receiver)["donor"]
             if donor is None:
                 raise ValueError(f"No supported donor band for receiver {receiver}")
-            notes.append(
-                f"If the right gripper will receive on the {receiver} band, "
-                f"prefer the {donor} band for the left grasp."
-            )
+            choices[receiver] = donor
+    return choices
+
+
+def graph_advice() -> str:
+    """Render the historical two-rule prompt in its original order."""
+    notes = [
+        "Grasp advice from scripted transfer trials. Low and high denote contact bands "
+        "on the block in its initial upright pose. Track the bands as the block moves."
+    ]
+    for receiver, donor in frozen_choices().items():
+        notes.append(
+            f"If the right gripper will receive on the {receiver} band, "
+            f"prefer the {donor} band for the left grasp."
+        )
     notes.append(
         "Use observations to judge feasibility. Keep the original task instruction "
         "for the action model."
